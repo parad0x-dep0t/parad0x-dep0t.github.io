@@ -9,6 +9,7 @@ layout: default
       {% if page.date %}<span>{{ page.date | date: "%Y-%m-%d" }}</span>{% endif %}
       {% if page.platform %}<span class="tag os-{{ page.platform | downcase }}">{{ page.platform }}</span>{% endif %}
       {% if page.category_label %}<span class="tag">{{ page.category_label }}</span>{% endif %}
+      {% if page.section %}<span class="tag">{{ page.section }}</span>{% endif %}
       {% if page.difficulty %}<span class="tag">{{ page.difficulty }}</span>{% endif %}
       {% for t in page.tags %}<span class="tag">{{ t }}</span>{% endfor %}
     </div>
@@ -16,11 +17,20 @@ layout: default
 
   {% if page.lab %}
   <div class="disclaimer">
-    [i] This is a walkthrough of <strong>{{ page.lab }}</strong>, an intentionally vulnerable
-    training lab. Shared for education under the platform's write-up policy. Secrets, flags, and
-    cracked credentials have been redacted.
+    [i] Walkthrough of <strong>{{ page.lab }}</strong>, an intentionally vulnerable training
+    lab, shared for education under the platform's write-up policy. Secrets, flags, and cracked
+    credentials are redacted.
   </div>
   {% endif %}
 
-  {{ content }}
+  <nav id="toc" class="toc" hidden></nav>
+
+  <div class="post-body">
+    {{ content }}
+  </div>
+
+  <div class="post-nav">
+    <a href="{% if page.collection == 'notes' %}{{ '/notes/' | relative_url }}{% else %}{{ '/writeups/' | relative_url }}{% endif %}">&larr; back to {% if page.collection == 'notes' %}notes{% else %}writeups{% endif %}</a>
+    <button class="linklike" data-open-search>search ( / )</button>
+  </div>
 </article>

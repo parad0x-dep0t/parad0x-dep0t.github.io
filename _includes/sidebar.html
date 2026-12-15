@@ -4,6 +4,10 @@
   </a>
   <div class="brand-sub">{{ site.tagline }}</div>
 
+  <button class="searchbtn" data-open-search aria-label="Search">
+    <span>search</span><kbd>/</kbd>
+  </button>
+
   <nav class="nav">
     <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} class="active"{% endif %}>home</a>
     <a href="{{ '/writeups/' | relative_url }}"{% if page.url contains '/writeups' %} class="active"{% endif %}>writeups</a>
