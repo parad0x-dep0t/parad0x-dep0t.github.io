@@ -1,3 +1,6 @@
+/* ensure the [hidden] attribute always wins over display rules */
+[hidden] { display: none !important; }
+
 /* =========================================================
    parad0x — dark terminal theme
    ========================================================= */
