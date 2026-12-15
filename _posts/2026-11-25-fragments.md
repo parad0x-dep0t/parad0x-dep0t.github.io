@@ -9,6 +9,13 @@ lab: "HackSmarter"
 tags: [active-directory, timeroasting, gpp, as-rep-roasting, gmsa, bloodyad, protected-users, shadow-credentials]
 ---
 
+## Setup
+
+A single in-scope host — the Domain Controller — reached over VPN with no credentials. Objective: initial access, then lateral movement and privesc to full domain compromise.
+
+![Fragments lab objective]({{ '/assets/img/fragments/01-setup.png' | relative_url }})
+*One host in scope (`DC01`, 10.0.27.48); get in, then work up to the whole domain.*
+
 ## Enumeration
 
 Full Nmap against `DC01.fragments.local` (10.0.27.48) — alongside the usual DC ports, **NFS** (111/2049) was exposed.
@@ -66,6 +73,9 @@ The password sprayed to `c.white`, who's in the `REMOTEMGMT` group → Evil-WinR
 evil-winrm -i 10.0.27.48 -u c.white -p '[redacted]'
 ```
 
+![tree showing c.white's user.txt]({{ '/assets/img/fragments/03-user-tree.png' | relative_url }})
+*Evil-WinRM as `c.white` — `user.txt` on the Desktop.*
+
 ## Harvesting browser creds → `j.woods` / `d.goggins`
 
 `c.white`'s profile had an **Opera GX** directory. Dumped saved data with `hack-browser-data`:
@@ -104,6 +114,9 @@ Olivia has `ReadGMSAPassword` over `PROD$`:
 ```bash
 nxc ldap dc01.fragments.local -u o.rodrigo -p '[redacted]' --gmsa
 ```
+
+![BloodHound: o.rodrigo ReadGMSAPassword over PROD$]({{ '/assets/img/fragments/02-bloodhound-gmsa.png' | relative_url }})
+*`o.rodrigo` → `MANAGEMENT` → `ReadGMSAPassword` over the `PROD$` gMSA.*
 
 `PROD$`'s writable ACLs (via `bloodyAD ... get writable --detail`) included `logonHours: WRITE` on `d.goggins`. Set all 21 bytes to `0xFF` to remove the time restriction that blocked login earlier:
 
