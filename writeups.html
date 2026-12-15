@@ -5,19 +5,22 @@ permalink: /writeups/
 ---
 <h1>// writeups</h1>
 <p style="color:var(--text-dim)">
-  Walkthroughs of intentionally vulnerable training labs. Each one traces the full
-  path from initial foothold to domain/root, with the reasoning behind every pivot.
+  Walkthroughs of intentionally vulnerable training labs — full path from foothold
+  to domain/root, with the reasoning behind every pivot.
 </p>
 
-<ul class="post-list">
-  {% for post in site.posts %}
-  <li>
-    <span>
-      <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-      {% if post.platform %}<span class="tag os-{{ post.platform | downcase }}" style="margin-left:.5rem">{{ post.platform }}</span>{% endif %}
-      {% if post.category_label %}<span class="tag">{{ post.category_label }}</span>{% endif %}
-    </span>
-    <span class="date">{{ post.date | date: "%Y-%m-%d" }}</span>
-  </li>
-  {% endfor %}
-</ul>
+<div class="hub">
+  <div class="hub-bar">
+    <input id="q" class="hub-search" type="search" placeholder="Filter writeups…" autocomplete="off" aria-label="Filter writeups">
+    <div class="hub-stats"><b>{{ site.posts | size }}</b> writeups</div>
+  </div>
+  <div class="chips" id="chips" data-field="platform">
+    <button class="chip active" data-f="all">all</button>
+    <button class="chip" data-f="Windows">windows</button>
+    <button class="chip" data-f="Linux">linux</button>
+  </div>
+  <div class="card-grid" id="grid">
+    {% for item in site.posts %}{% include card.html item=item %}{% endfor %}
+  </div>
+  <p class="noresults" id="noresults" hidden>No matches.</p>
+</div>

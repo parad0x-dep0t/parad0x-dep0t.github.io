@@ -2,48 +2,33 @@
 layout: default
 title: null
 ---
-<section class="hero">
+<section class="hero compact">
   <div class="term-bar"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
   <pre><span class="cmd">$ whoami</span>
 <span class="out">parad0x — offensive security engineer / OSCP</span>
-
-<span class="cmd">$ cat ./focus.txt</span>
-<span class="out">Active Directory · Web app pentesting · Privilege escalation
-Internal network compromise · Post-exploitation</span>
-
-<span class="cmd">$ ls ./content/</span>
-<span class="out">writeups/   notes/   about/</span></pre>
+<span class="cmd">$ focus</span>
+<span class="out">Active Directory · Web · Internal network exploitation</span></pre>
 </section>
 
-<p>
-  Field notes from the lab. This site collects my hands-on offensive-security
-  walkthroughs and the methodology I lean on during engagements — distilled from
-  countless hours against intentionally vulnerable machines.
-</p>
+<div class="hub">
+  <div class="hub-bar">
+    <input id="q" class="hub-search" type="search" placeholder="Filter writeups &amp; notes…  (press / to search everything)" autocomplete="off" aria-label="Filter content">
+    <div class="hub-stats"><b>{{ site.posts | size }}</b> writeups · <b>{{ site.notes | size }}</b> notes</div>
+  </div>
 
-<h2>// latest writeups</h2>
-<div class="card-grid">
-  {% for post in site.posts limit:6 %}
-  <a class="card" href="{{ post.url | relative_url }}">
-    <h3>{{ post.title }}</h3>
-    <p>{{ post.description | default: post.excerpt | strip_html | truncate: 90 }}</p>
-    <div class="meta">
-      <span>{{ post.date | date: "%Y-%m-%d" }}</span>
-      {% if post.platform %}<span class="tag os-{{ post.platform | downcase }}">{{ post.platform }}</span>{% endif %}
-      {% if post.category_label %}<span class="tag">{{ post.category_label }}</span>{% endif %}
-    </div>
-  </a>
-  {% endfor %}
-</div>
-<p><a href="{{ '/writeups/' | relative_url }}">» all writeups</a></p>
+  <div class="chips" id="chips" data-field="group">
+    <button class="chip active" data-f="all">all</button>
+    <button class="chip" data-f="Writeups">writeups</button>
+    <button class="chip" data-f="Methodology">methodology</button>
+    <button class="chip" data-f="Checklist">checklists</button>
+    <button class="chip" data-f="Cheatsheet">cheatsheets</button>
+    <button class="chip" data-f="Technique">techniques</button>
+    <button class="chip" data-f="CPTS Playbook">cpts playbook</button>
+  </div>
 
-<h2>// methodology &amp; notes</h2>
-<div class="card-grid">
-  {% for note in site.notes limit:4 %}
-  <a class="card" href="{{ note.url | relative_url }}">
-    <h3>{{ note.title }}</h3>
-    <p>{{ note.description | default: note.excerpt | strip_html | truncate: 90 }}</p>
-  </a>
-  {% endfor %}
+  <div class="card-grid" id="grid">
+    {% assign all = site.posts | concat: site.notes %}
+    {% for item in all %}{% include card.html item=item %}{% endfor %}
+  </div>
+  <p class="noresults" id="noresults" hidden>No matches — try another term, or press <kbd>/</kbd> to search page contents too.</p>
 </div>
-<p><a href="{{ '/notes/' | relative_url }}">» all notes</a></p>

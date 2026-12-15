@@ -5,47 +5,25 @@ permalink: /notes/
 ---
 <h1>// notes &amp; methodology</h1>
 <p style="color:var(--text-dim)">
-  Reusable methodology, checklists, and cheatsheets — the playbook I reach for
-  on every engagement. Techniques only; no lab-specific solutions here.
+  Reusable methodology, checklists, and cheatsheets. Techniques only — no lab-specific
+  solutions. Filter by type, or press <kbd>/</kbd> to search inside every page.
 </p>
 
-{% assign groups = site.notes | group_by: "category_label" %}
-{% comment %} Show general categories first, then the big playbooks last {% endcomment %}
-{% assign order = "Methodology,Checklist,Cheatsheet,Technique,CPTS Playbook,Pentester Path" | split: "," %}
-
-{% for cat in order %}
-  {% assign g = groups | where: "name", cat | first %}
-  {% if g %}
-    <h2>{{ cat }}</h2>
-    {% assign items = g.items | sort: "order" %}
-    <ul class="post-list">
-      {% for note in items %}
-      <li>
-        <span>
-          <a href="{{ note.url | relative_url }}">{{ note.title }}</a>
-          {% if note.section %}<span class="tag" style="margin-left:.4rem">{{ note.section }}</span>{% endif %}
-        </span>
-        <span class="date">{{ note.description | strip_html | truncate: 60 }}</span>
-      </li>
-      {% endfor %}
-    </ul>
-  {% endif %}
-{% endfor %}
-
-{% comment %} Any category not in the explicit order list {% endcomment %}
-{% for g in groups %}
-  {% unless order contains g.name %}
-    {% if g.name and g.name != "" %}
-      <h2>{{ g.name }}</h2>
-      <ul class="post-list">
-        {% assign items = g.items | sort: "order" %}
-        {% for note in items %}
-        <li>
-          <span><a href="{{ note.url | relative_url }}">{{ note.title }}</a>
-          {% if note.section %}<span class="tag" style="margin-left:.4rem">{{ note.section }}</span>{% endif %}</span>
-        </li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-  {% endunless %}
-{% endfor %}
+<div class="hub">
+  <div class="hub-bar">
+    <input id="q" class="hub-search" type="search" placeholder="Filter notes…" autocomplete="off" aria-label="Filter notes">
+    <div class="hub-stats"><b>{{ site.notes | size }}</b> notes</div>
+  </div>
+  <div class="chips" id="chips" data-field="group">
+    <button class="chip active" data-f="all">all</button>
+    <button class="chip" data-f="Methodology">methodology</button>
+    <button class="chip" data-f="Checklist">checklists</button>
+    <button class="chip" data-f="Cheatsheet">cheatsheets</button>
+    <button class="chip" data-f="Technique">techniques</button>
+    <button class="chip" data-f="CPTS Playbook">cpts playbook</button>
+  </div>
+  <div class="card-grid" id="grid">
+    {% for item in site.notes %}{% include card.html item=item %}{% endfor %}
+  </div>
+  <p class="noresults" id="noresults" hidden>No matches.</p>
+</div>
