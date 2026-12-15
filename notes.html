@@ -9,11 +9,43 @@ permalink: /notes/
   on every engagement. Techniques only; no lab-specific solutions here.
 </p>
 
-<ul class="post-list">
-  {% for note in site.notes %}
-  <li>
-    <span><a href="{{ note.url | relative_url }}">{{ note.title }}</a></span>
-    {% if note.category_label %}<span class="date">{{ note.category_label }}</span>{% endif %}
-  </li>
-  {% endfor %}
-</ul>
+{% assign groups = site.notes | group_by: "category_label" %}
+{% comment %} Show general categories first, then the big playbooks last {% endcomment %}
+{% assign order = "Methodology,Checklist,Cheatsheet,Technique,CPTS Playbook,Pentester Path" | split: "," %}
+
+{% for cat in order %}
+  {% assign g = groups | where: "name", cat | first %}
+  {% if g %}
+    <h2>{{ cat }}</h2>
+    {% assign items = g.items | sort: "order" %}
+    <ul class="post-list">
+      {% for note in items %}
+      <li>
+        <span>
+          <a href="{{ note.url | relative_url }}">{{ note.title }}</a>
+          {% if note.section %}<span class="tag" style="margin-left:.4rem">{{ note.section }}</span>{% endif %}
+        </span>
+        <span class="date">{{ note.description | strip_html | truncate: 60 }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endfor %}
+
+{% comment %} Any category not in the explicit order list {% endcomment %}
+{% for g in groups %}
+  {% unless order contains g.name %}
+    {% if g.name and g.name != "" %}
+      <h2>{{ g.name }}</h2>
+      <ul class="post-list">
+        {% assign items = g.items | sort: "order" %}
+        {% for note in items %}
+        <li>
+          <span><a href="{{ note.url | relative_url }}">{{ note.title }}</a>
+          {% if note.section %}<span class="tag" style="margin-left:.4rem">{{ note.section }}</span>{% endif %}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endunless %}
+{% endfor %}
