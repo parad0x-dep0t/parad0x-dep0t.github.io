@@ -1,0 +1,12 @@
+<footer class="footer">
+  <p>
+    <span style="color:var(--accent)">$</span> echo "built by {{ site.author }}"<br>
+    &copy; {{ 'now' | date: "%Y" }} {{ site.author }} ·
+    <a href="{{ '/feed.xml' | relative_url }}">rss</a> ·
+    {% if site.social.github %}<a href="https://github.com/{{ site.social.github }}">github</a>{% endif %}
+  </p>
+  <p style="color:var(--border)">
+    All labs described here are intentionally vulnerable training environments.
+    Content is for education and authorized testing only.
+  </p>
+</footer>

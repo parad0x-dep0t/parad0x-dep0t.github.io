@@ -1,0 +1,19 @@
+---
+layout: default
+title: Notes
+permalink: /notes/
+---
+<h1>// notes &amp; methodology</h1>
+<p style="color:var(--text-dim)">
+  Reusable methodology, checklists, and cheatsheets — the playbook I reach for
+  on every engagement. Techniques only; no lab-specific solutions here.
+</p>
+
+<ul class="post-list">
+  {% for note in site.notes %}
+  <li>
+    <span><a href="{{ note.url | relative_url }}">{{ note.title }}</a></span>
+    {% if note.category_label %}<span class="date">{{ note.category_label }}</span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>

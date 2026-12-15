@@ -1,0 +1,12 @@
+---
+layout: default
+title: 404
+permalink: /404.html
+---
+<section class="hero">
+  <div class="term-bar"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+  <pre><span class="cmd">$ curl -s {{ site.url }}{{ page.url }}</span>
+<span style="color:var(--danger)">HTTP/1.1 404 Not Found</span>
+<span class="out">The page you requested doesn't exist on this host.</span></pre>
+</section>
+<p><a href="{{ '/' | relative_url }}">» back to home</a></p>

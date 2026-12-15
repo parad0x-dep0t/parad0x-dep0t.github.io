@@ -1,0 +1,61 @@
+title: parad0x
+tagline: Offensive Security · Pentest Notes · CTF Walkthroughs
+description: >-
+  Hands-on offensive security notes, methodology, and lab walkthroughs
+  by parad0x — OSCP. Active Directory, web, and infrastructure exploitation.
+author: parad0x
+email: smarty6975@gmail.com
+
+# Set this to your GitHub Pages URL
+url: "https://parad0x-dep0t.github.io"
+baseurl: ""
+
+github_username: parad0x-dep0t
+
+# Build settings
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    block:
+      line_numbers: false
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+permalink: /writeups/:title/
+
+collections:
+  notes:
+    output: true
+    permalink: /notes/:title/
+
+# Social / profile links shown in the sidebar.
+# Edit these to point at your real accounts (leave blank to hide).
+social:
+  github: parad0x-dep0t
+  twitter: ""
+  linkedin: ""
+  hackthebox: ""
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+  - scope:
+      path: ""
+      type: notes
+    values:
+      layout: post
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor
+  - .github

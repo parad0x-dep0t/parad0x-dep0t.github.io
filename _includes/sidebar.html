@@ -1,0 +1,20 @@
+<aside class="sidebar">
+  <a class="brand" href="{{ '/' | relative_url }}">
+    <span class="prompt">$</span> {{ site.title }}<span class="cursor">_</span>
+  </a>
+  <div class="brand-sub">{{ site.tagline }}</div>
+
+  <nav class="nav">
+    <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} class="active"{% endif %}>home</a>
+    <a href="{{ '/writeups/' | relative_url }}"{% if page.url contains '/writeups' %} class="active"{% endif %}>writeups</a>
+    <a href="{{ '/notes/' | relative_url }}"{% if page.url contains '/notes' %} class="active"{% endif %}>notes</a>
+    <a href="{{ '/about/' | relative_url }}"{% if page.url contains '/about' %} class="active"{% endif %}>about</a>
+  </nav>
+
+  <div class="social">
+    {% if site.social.github %}<a href="https://github.com/{{ site.social.github }}" target="_blank" rel="noopener">github</a>{% endif %}
+    {% if site.social.twitter %}<a href="https://twitter.com/{{ site.social.twitter }}" target="_blank" rel="noopener">x</a>{% endif %}
+    {% if site.social.linkedin %}<a href="{{ site.social.linkedin }}" target="_blank" rel="noopener">linkedin</a>{% endif %}
+    {% if site.social.hackthebox %}<a href="{{ site.social.hackthebox }}" target="_blank" rel="noopener">htb</a>{% endif %}
+  </div>
+</aside>
