@@ -1,0 +1,23 @@
+---
+layout: default
+title: Writeups
+permalink: /writeups/
+---
+<h1>// writeups</h1>
+<p style="color:var(--text-dim)">
+  Walkthroughs of intentionally vulnerable training labs. Each one traces the full
+  path from initial foothold to domain/root, with the reasoning behind every pivot.
+</p>
+
+<ul class="post-list">
+  {% for post in site.posts %}
+  <li>
+    <span>
+      <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+      {% if post.platform %}<span class="tag os-{{ post.platform | downcase }}" style="margin-left:.5rem">{{ post.platform }}</span>{% endif %}
+      {% if post.category_label %}<span class="tag">{{ post.category_label }}</span>{% endif %}
+    </span>
+    <span class="date">{{ post.date | date: "%Y-%m-%d" }}</span>
+  </li>
+  {% endfor %}
+</ul>

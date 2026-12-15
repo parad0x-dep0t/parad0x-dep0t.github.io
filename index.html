@@ -1,0 +1,49 @@
+---
+layout: default
+title: null
+---
+<section class="hero">
+  <div class="term-bar"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+  <pre><span class="cmd">$ whoami</span>
+<span class="out">parad0x — offensive security engineer / OSCP</span>
+
+<span class="cmd">$ cat ./focus.txt</span>
+<span class="out">Active Directory · Web app pentesting · Privilege escalation
+Internal network compromise · Post-exploitation</span>
+
+<span class="cmd">$ ls ./content/</span>
+<span class="out">writeups/   notes/   about/</span></pre>
+</section>
+
+<p>
+  Field notes from the lab. This site collects my hands-on offensive-security
+  walkthroughs and the methodology I lean on during engagements — distilled from
+  countless hours against intentionally vulnerable machines.
+</p>
+
+<h2>// latest writeups</h2>
+<div class="card-grid">
+  {% for post in site.posts limit:6 %}
+  <a class="card" href="{{ post.url | relative_url }}">
+    <h3>{{ post.title }}</h3>
+    <p>{{ post.description | default: post.excerpt | strip_html | truncate: 90 }}</p>
+    <div class="meta">
+      <span>{{ post.date | date: "%Y-%m-%d" }}</span>
+      {% if post.platform %}<span class="tag os-{{ post.platform | downcase }}">{{ post.platform }}</span>{% endif %}
+      {% if post.category_label %}<span class="tag">{{ post.category_label }}</span>{% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+<p><a href="{{ '/writeups/' | relative_url }}">» all writeups</a></p>
+
+<h2>// methodology &amp; notes</h2>
+<div class="card-grid">
+  {% for note in site.notes limit:4 %}
+  <a class="card" href="{{ note.url | relative_url }}">
+    <h3>{{ note.title }}</h3>
+    <p>{{ note.description | default: note.excerpt | strip_html | truncate: 90 }}</p>
+  </a>
+  {% endfor %}
+</div>
+<p><a href="{{ '/notes/' | relative_url }}">» all notes</a></p>
