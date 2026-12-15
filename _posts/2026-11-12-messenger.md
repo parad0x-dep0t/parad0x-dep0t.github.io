@@ -26,6 +26,9 @@ Username: kyoma
 Password: FutureGadget17
 ```
 
+![Messenger lab — three hosts and starting creds]({{ '/assets/img/messenger/01-setup.png' | relative_url }})
+*The lab: `DC01`, `FILESRV01`, `MSGSRV01` in `sern.local`, with the assumed-breach `kyoma` credentials.*
+
 ## Enumeration
 
 Standard sweep: Nmap, add FQDNs to the hosts file, enumerate SMB shares with the given creds across all three hosts — `MSGSRV01` (10.1.230.34), `FILESRV01` (10.1.129.36), `DC01` (10.1.170.160).
@@ -114,9 +117,15 @@ chisel server -p 8000 --reverse
 
 Browsing `http://127.0.0.1:14123/` and logging in as `moeka` revealed a `#Helpdesk` chatroom containing `braun`'s credentials. (Valid on SMB, not WinRM.)
 
+![Output Messenger #Helpdesk chat leaking braun's password]({{ '/assets/img/messenger/02-output-messenger-chat.png' | relative_url }})
+*The internal Output Messenger `#Helpdesk` room — `braun`'s password posted in chat (redacted).*
+
 ## Access as `administrator` (WriteDacl → DCSync)
 
 BloodHound showed `braun` holds **`WriteDacl` on the domain root object** (`DC=sern,DC=local`) — not the DC computer. Grant DCSync rights, then replicate:
+
+![BloodHound: braun WriteDacl on the domain object]({{ '/assets/img/messenger/03-bloodhound-writedacl.png' | relative_url }})
+*`braun` → `WriteDacl` → `SERN.LOCAL` domain object: the one edge that unlocks DCSync.*
 
 ```bash
 impacket-dacledit -action 'write' -rights 'DCSync' -principal 'braun' \
