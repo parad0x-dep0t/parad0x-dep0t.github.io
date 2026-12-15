@@ -16,9 +16,9 @@
   </nav>
 
   <div class="social">
-    {% if site.social.github %}<a href="https://github.com/{{ site.social.github }}" target="_blank" rel="noopener">github</a>{% endif %}
-    {% if site.social.twitter %}<a href="https://twitter.com/{{ site.social.twitter }}" target="_blank" rel="noopener">x</a>{% endif %}
-    {% if site.social.linkedin %}<a href="{{ site.social.linkedin }}" target="_blank" rel="noopener">linkedin</a>{% endif %}
-    {% if site.social.hackthebox %}<a href="{{ site.social.hackthebox }}" target="_blank" rel="noopener">htb</a>{% endif %}
+    {% if site.social.github != "" %}<a href="https://github.com/{{ site.social.github }}" target="_blank" rel="noopener">github</a>{% endif %}
+    {% if site.social.twitter != "" %}<a href="https://twitter.com/{{ site.social.twitter }}" target="_blank" rel="noopener">x</a>{% endif %}
+    {% if site.social.linkedin != "" %}<a href="{{ site.social.linkedin }}" target="_blank" rel="noopener">linkedin</a>{% endif %}
+    {% if site.social.hackthebox != "" %}<a href="{{ site.social.hackthebox }}" target="_blank" rel="noopener">htb</a>{% endif %}
   </div>
 </aside>
