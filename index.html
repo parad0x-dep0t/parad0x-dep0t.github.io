@@ -13,12 +13,13 @@ title: null
 <div class="hub">
   <div class="hub-bar">
     <input id="q" class="hub-search" type="search" placeholder="Filter writeups &amp; notes…  (press / to search everything)" autocomplete="off" aria-label="Filter content">
-    <div class="hub-stats"><b>{{ site.posts | size }}</b> writeups · <b>{{ site.notes | size }}</b> notes</div>
+    <div class="hub-stats"><b>{{ site.posts | size }}</b> writeups · <b>{{ site.articles | size }}</b> articles · <b>{{ site.notes | size }}</b> notes</div>
   </div>
 
   <div class="chips" id="chips" data-field="group">
     <button class="chip active" data-f="all">all</button>
     <button class="chip" data-f="Writeups">writeups</button>
+    <button class="chip" data-f="Articles">articles</button>
     <button class="chip" data-f="Methodology">methodology</button>
     <button class="chip" data-f="Checklist">checklists</button>
     <button class="chip" data-f="Cheatsheet">cheatsheets</button>
@@ -27,7 +28,7 @@ title: null
   </div>
 
   <div class="card-grid" id="grid">
-    {% assign all = site.posts | concat: site.notes %}
+    {% assign all = site.posts | concat: site.articles | concat: site.notes %}
     {% for item in all %}{% include card.html item=item %}{% endfor %}
   </div>
   <p class="noresults" id="noresults" hidden>No matches — try another term, or press <kbd>/</kbd> to search page contents too.</p>

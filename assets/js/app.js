@@ -111,7 +111,7 @@
       if (!items.length) { pres.innerHTML = '<div class="palette-empty">No matches</div>'; return; }
       pres.innerHTML = items.map(function (d, i) {
         return '<a class="palette-item' + (i === 0 ? " sel" : "") + '" href="' + d.url + '">' +
-          '<span class="palette-badge ' + (d.type === "writeup" ? "b-writeup" : "b-note") + '">' + d.type + "</span>" +
+          '<span class="palette-badge b-' + d.type + '">' + d.type + "</span>" +
           '<span class="palette-t">' + esc(d.title) + "</span>" +
           '<span class="palette-g">' + esc(d.group || "") + "</span></a>";
       }).join("");

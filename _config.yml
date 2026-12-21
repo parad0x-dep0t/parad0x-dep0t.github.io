@@ -32,6 +32,9 @@ collections:
   notes:
     output: true
     permalink: /notes/:title/
+  articles:
+    output: true
+    permalink: /articles/:title/
 
 # Social / profile links shown in the sidebar.
 # Edit these to point at your real accounts (leave blank to hide).
@@ -52,6 +55,11 @@ defaults:
       type: notes
     values:
       layout: post
+  - scope:
+      path: ""
+      type: articles
+    values:
+      layout: article
 
 exclude:
   - Gemfile

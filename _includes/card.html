@@ -1,5 +1,8 @@
 {% assign group = include.item.category_label %}
-{% if include.item.collection == 'posts' %}{% assign group = 'Writeups' %}{% endif %}
+{% assign badge = 'note' %}
+{% assign badgeclass = 'b-note' %}
+{% if include.item.collection == 'posts' %}{% assign group = 'Writeups' %}{% assign badge = 'writeup' %}{% assign badgeclass = 'b-writeup' %}{% endif %}
+{% if include.item.collection == 'articles' %}{% assign group = 'Articles' %}{% assign badge = 'article' %}{% assign badgeclass = 'b-article' %}{% endif %}
 {% capture blob %}{{ include.item.title }} {{ group }} {{ include.item.section }} {{ include.item.platform }} {{ include.item.description }} {{ include.item.tags | join: ' ' }}{% endcapture %}
 <a class="ccard"
    href="{{ include.item.url | relative_url }}"
@@ -8,7 +11,7 @@
    data-platform="{{ include.item.platform }}"
    data-text="{{ blob | strip_html | strip_newlines | downcase }}">
   <div class="ccard-top">
-    <span class="ccard-badge {% if include.item.collection == 'posts' %}b-writeup{% else %}b-note{% endif %}">{% if include.item.collection == 'posts' %}writeup{% else %}note{% endif %}</span>
+    <span class="ccard-badge {{ badgeclass }}">{{ badge }}</span>
     {% if include.item.platform %}<span class="tag os-{{ include.item.platform | downcase }}">{{ include.item.platform }}</span>{% endif %}
     {% if include.item.section %}<span class="tag">{{ include.item.section }}</span>{% endif %}
   </div>
@@ -16,6 +19,6 @@
   <p>{{ include.item.description | default: include.item.excerpt | strip_html | truncate: 120 }}</p>
   <div class="ccard-foot">
     <span class="ccard-group">{{ group | downcase }}</span>
-    {% if include.item.collection == 'posts' and include.item.date %}<span>{{ include.item.date | date: "%Y-%m-%d" }}</span>{% endif %}
+    {% if include.item.date and include.item.collection != 'notes' %}<span>{{ include.item.date | date: "%Y-%m-%d" }}</span>{% endif %}
   </div>
 </a>

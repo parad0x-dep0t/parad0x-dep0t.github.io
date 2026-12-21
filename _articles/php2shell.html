@@ -1,0 +1,330 @@
+---
+title: "PHP2Shell: how a progress bar became a pre-auth RCE"
+description: "A plain-language breakdown of PHP2Shell (CVE-2026-109618 / CVE-2026-109619) — a pre-auth RCE reachable through PHP's session.upload_progress, which is on by default."
+date: 2027-01-15
+tags: [php, rce, use-after-free, cve-2026-109618, session-upload-progress]
+---
+{% raw %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PHP2Shell, explained</title>
+<meta name="claude:search" content="An explainer article about the PHP2Shell vulnerability (CVE-2026-109618 and CVE-2026-109619), a pre-auth remote code execution flaw in PHP's session.upload_progress feature. It covers how the bug is triggered, what a use-after-free is, how it differs from a buffer overflow, how to detect and fix it, with diagrams and references. A security blog deep dive for IT and security teams.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* parad0x terminal: near-black bg, inter prose, jetbrains mono terminal bits, green accent, sky links */
+  --paper:#0b0e14; --surface:#11161f; --ink:#e6edf3; --body:#c7d0dd; --muted:#7b8798;
+  --line:#1f2a3a; --accent:#27d796; --accent-soft:#0f2a20;
+  --link:#38bdf8; --danger:#f7768e; --danger-soft:#2a1620;
+  --code-bg:#0d1117; --code-ink:#c7d0dd; --code-dim:#6b7686;
+  --font-display:"Inter",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+  --maxw:720px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+a{color:var(--link)}
+body{
+  background:var(--paper); color:var(--body);
+  font-family:var(--font-body); font-size:18px; line-height:1.72;
+  -webkit-font-smoothing:antialiased; padding:0 20px;
+}
+.wrap{max-width:var(--maxw); margin:0 auto}
+header.top{padding:72px 0 28px; border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--font-mono); font-size:13px; letter-spacing:.02em; color:var(--accent); font-weight:500; margin:0 0 18px}
+h1{font-family:var(--font-display); font-weight:700; font-size:clamp(32px,5.5vw,48px); line-height:1.12; margin:0 0 20px; text-wrap:balance; letter-spacing:-.02em; color:var(--ink)}
+.standfirst{font-family:var(--font-display); font-size:22px; line-height:1.5; color:var(--muted); margin:0 0 28px; font-weight:400}
+.byline{display:flex; flex-wrap:wrap; gap:8px 14px; font-family:var(--font-mono); font-size:13px; color:var(--muted); align-items:center}
+.byline .name a{color:var(--accent); font-weight:500; text-decoration:none}
+.byline .dot{width:3px;height:3px;border-radius:50%;background:var(--muted);display:inline-block;opacity:.6}
+article{padding:40px 0 10px}
+article h2{font-family:var(--font-body); font-weight:600; font-size:27px; line-height:1.2; margin:54px 0 16px; letter-spacing:-.01em; text-wrap:balance; color:var(--ink)}
+article h2::before{content:"// "; color:var(--accent); font-family:var(--font-mono); font-weight:500}
+article h3{font-family:var(--font-mono); font-size:15px; font-weight:500; margin:32px 0 10px; letter-spacing:.01em; color:var(--ink)}
+article p{margin:0 0 20px}
+article a{color:var(--link); text-decoration:underline; text-underline-offset:2px; text-decoration-thickness:1px}
+strong{font-weight:600}
+code{font-family:var(--font-mono); font-size:.82em; background:#121a26; color:var(--accent); padding:.14em .42em; border-radius:4px; border:1px solid var(--line)}
+.lead{font-size:20px}
+.callout{background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:0 8px 8px 0; padding:18px 22px; margin:28px 0; font-size:17px}
+.callout.warn{border-left-color:var(--danger)}
+.callout .k{display:block; font-family:var(--font-mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--accent); font-weight:500; margin-bottom:6px}
+.callout.warn .k{color:var(--danger)}
+pre{background:var(--code-bg); color:var(--code-ink); font-family:var(--font-mono); font-size:13px; line-height:1.65; padding:18px 20px; border-radius:10px; overflow-x:auto; margin:10px 0 8px; border:1px solid var(--line)}
+pre .c{color:var(--code-dim)}
+pre .h{color:#f0a868}
+pre .g{color:#7fd1c4}
+.cap{font-size:13.5px; color:var(--muted); margin:6px 0 30px; font-style:italic}
+.fig{margin:34px 0 12px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:22px 18px}
+.fig svg{display:block; width:100%; height:auto}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:12px 0 8px}
+.two h3{margin:0 0 8px}
+.two pre{height:100%}
+.tbl{width:100%; border-collapse:collapse; margin:12px 0 8px; font-size:15.5px}
+.tbl th,.tbl td{text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top}
+.tbl th{font-family:var(--font-mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--accent); font-weight:500}
+.tbl td:first-child{font-weight:500; white-space:nowrap}
+.pill{display:inline-block; font-family:var(--font-mono); font-size:12px; padding:2px 8px; border-radius:20px; background:var(--accent-soft); color:var(--ink); border:1px solid var(--line)}
+.refs{font-size:15px; line-height:1.6}
+.refs li{margin-bottom:10px}
+.refs a{word-break:break-word}
+footer.end{border-top:1px solid var(--line); margin-top:56px; padding:36px 0 80px; color:var(--muted); font-size:15px}
+.cta{background:var(--accent-soft); border:1px solid var(--line); border-radius:14px; padding:26px 26px; margin:44px 0 10px}
+.cta h3{margin-top:0; font-family:var(--font-body); font-size:20px; font-weight:600; color:var(--ink)}
+.cta p{margin-bottom:0}
+hr.sep{border:none; border-top:1px solid var(--line); margin:40px 0}
+@media (max-width:560px){
+  body{font-size:17px}
+  .two{grid-template-columns:1fr}
+  article h2{font-size:25px}
+}
+:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">$ cat ~/articles/php2shell.md</p>
+  <h1>PHP2Shell: how a progress bar became a pre-auth RCE</h1>
+  <p class="standfirst">In October 2026 the fix for a flaw in PHP core had to be rushed out when the details leaked early &mdash; and attackers were probing it before it was even disclosed. The uncomfortable part isn&rsquo;t the exploit; it&rsquo;s that the vulnerable feature is switched on by default on servers that never asked for it.</p>
+  <div class="byline">
+    <span class="name"><a href="https://parad0x-dep0t.github.io/">parad0x</a></span>
+    <span class="dot"></span><span>offensive security engineer &middot; OSCP</span>
+    <span class="dot"></span><span>8 min read</span>
+    <span class="dot"></span><span>January 2027</span>
+  </div>
+</header>
+
+<article>
+
+<p class="lead">If you run anything built on PHP &mdash; a CMS, a store, an internal portal, an old line-of-business app nobody touches &mdash; this one is worth ten minutes of your attention. It is called <strong>PHP2Shell</strong>, it needs no login to exploit, and it does not care whether your application has an upload page. This is a plain-language walk through what it is, how it works, and what to do about it.</p>
+
+<div class="callout warn">
+  <span class="k">Status, at a glance</span>
+  PHP2Shell covers two CVEs in PHP core &mdash; <strong>CVE-2026-109618</strong> and <strong>CVE-2026-109619</strong> &mdash; both rated <strong>CVSS v4.0 9.2</strong>, disclosed on 20 October 2026 with emergency fixes the next day, and exploited in the wild around the time of disclosure. This article explains the mechanics for a general technical audience. Always confirm exact versions, dates and severity against the official PHP security announcements before you act.
+</div>
+
+<h2>A disclosure that got away from everyone</h2>
+<p>The two bugs were found in the summer of 2026 and reported privately to PHP&rsquo;s security team, with a coordinated release planned for late October. It didn&rsquo;t hold. On <strong>20 October 2026</strong> the details leaked publicly, forcing PHP to ship emergency fixes the following day, on <strong>21 October</strong>. And by then it was already too late to be quiet: honeypots had logged exploitation attempts even <em>before</em> the public disclosure.</p>
+<p>What makes PHP2Shell matter is the combination behind it. It is &ldquo;unauthenticated remote code execution&rdquo; &mdash; the most serious category there is, a stranger on the internet with no account and no password running their own commands on your server &mdash; and it sits in PHP core, which runs an enormous share of the web. The way the bug is reached is also genuinely counterintuitive, which is exactly why it catches organisations off guard.</p>
+
+<h2>What PHP2Shell actually is</h2>
+<p>&ldquo;PHP2Shell&rdquo; is a nickname for two separate problems in the same corner of PHP. They share a cause of exposure but work very differently.</p>
+
+<table class="tbl">
+  <thead><tr><th>Name</th><th>Type</th><th>In short</th></tr></thead>
+  <tbody>
+    <tr><td>CVE-2026-109618</td><td>Memory corruption<br>(use-after-free)</td><td>The headline bug. A pre-auth attacker corrupts PHP&rsquo;s memory and ends up running their own code.</td></tr>
+    <tr><td>CVE-2026-109619</td><td>Logic flaw<br>(file injection + LFI)</td><td>A second door. Attacker-controlled content is written to a session file; if the app also has a file-inclusion bug, that file gets executed.</td></tr>
+  </tbody>
+</table>
+<p>Both involve the same PHP feature: <code>session.upload_progress</code>. To understand the risk, you have to understand that feature &mdash; and the first surprise is where it lives.</p>
+
+<h2>The twist: there is no upload feature to find</h2>
+<p>The natural assumption is that a bug involving &ldquo;upload progress&rdquo; must live in an upload page, so if your app has no uploads you are safe. That assumption is wrong, and it is the whole reason this vulnerability is dangerous.</p>
+<p><code>session.upload_progress</code> is <strong>a feature of PHP itself</strong>, not of your application. It was added to PHP core years ago, and on most installations it is <strong>enabled by default</strong>. It sits underneath every page your application serves. An attacker does not go looking for your upload form &mdash; they talk directly to the PHP machinery sitting below it, on any page at all, before your login screen ever runs.</p>
+
+<div class="fig">
+<svg viewBox="0 0 680 300" role="img" aria-labelledby="d1t d1d">
+<title id="d1t">Where the PHP2Shell vulnerability lives</title>
+<desc id="d1d">A diagram showing that a normal user reaches the application code, while an attacker's crafted request reaches PHP's upload-progress handler underneath the app, before any login, on any endpoint.</desc>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<!-- sources -->
+<rect x="40" y="24" width="180" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--line)" stroke-width="1"/>
+<text x="130" y="48" text-anchor="middle" font-family="var(--font-body)" font-size="14" font-weight="500" fill="var(--ink)">Normal user</text>
+<rect x="460" y="24" width="180" height="40" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1"/>
+<text x="550" y="48" text-anchor="middle" font-family="var(--font-body)" font-size="14" font-weight="500" fill="var(--danger)">Attacker</text>
+<!-- outer php runtime container -->
+<rect x="40" y="110" width="600" height="160" rx="14" fill="none" stroke="var(--line)" stroke-width="1"/>
+<text x="58" y="134" font-family="var(--font-body)" font-size="12.5" letter-spacing="0.06em" fill="var(--muted)">PHP RUNTIME (your server)</text>
+<!-- app code box -->
+<rect x="60" y="146" width="250" height="104" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+<text x="185" y="184" text-anchor="middle" font-family="var(--font-body)" font-size="14" font-weight="500" fill="var(--ink)">Your application</text>
+<text x="185" y="206" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">login, forms, pages</text>
+<!-- upload-progress handler box (danger) -->
+<rect x="370" y="146" width="250" height="104" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1"/>
+<text x="495" y="178" text-anchor="middle" font-family="var(--font-body)" font-size="14" font-weight="500" fill="var(--danger)">session.upload_progress</text>
+<text x="495" y="200" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--danger)">on by default &middot; pre-auth</text>
+<text x="495" y="218" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--danger)">reachable on any endpoint</text>
+<!-- arrows -->
+<line x1="130" y1="66" x2="150" y2="144" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#ah)"/>
+<line x1="550" y1="66" x2="505" y2="144" stroke="var(--danger)" stroke-width="1.6" marker-end="url(#ah)"/>
+</svg>
+</div>
+<p class="cap">A normal visitor interacts with your application. An attacker&rsquo;s crafted request reaches PHP&rsquo;s upload-progress handler directly &mdash; underneath your code, before any login.</p>
+
+<h2>How the trigger works</h2>
+<p>PHP starts tracking &ldquo;upload progress&rdquo; whenever it receives a <code>multipart/form-data</code> POST that contains a form field with a specific magic name &mdash; by default, <code>PHP_SESSION_UPLOAD_PROGRESS</code>. That is the entire condition.</p>
+<p>Here is the key point people miss: <strong>your HTML form is irrelevant.</strong> A normal browser only sends the fields your form defines. But an attacker does not use your form &mdash; they write the HTTP request by hand and put whatever fields they like in it, including the magic one. To the server, a request is just bytes; PHP cannot tell a &ldquo;legitimate&rdquo; field from one an attacker typed in.</p>
+
+<div class="two">
+  <div>
+    <h3>What a normal browser sends</h3>
+<pre><span class="c"># the app's real form, no magic field</span>
+POST /contact.php HTTP/1.1
+Host: example.com
+Content-Type: multipart/form-data;
+  boundary=X
+
+--X
+name="message"
+
+hello
+--X--</pre>
+  </div>
+  <div>
+    <h3>What the attacker sends</h3>
+<pre><span class="c"># hand-crafted, magic field added</span>
+POST /login.php HTTP/1.1
+Host: example.com
+Content-Type: multipart/form-data;
+  boundary=X
+
+--X
+name=<span class="h">"PHP_SESSION_UPLOAD_PROGRESS"</span>
+<span class="c"># ...plus a dummy file part</span>
+--X--</pre>
+  </div>
+</div>
+<p class="cap">Same server, two requests. The attacker simply includes the field PHP watches for &mdash; on a login page, not an upload page. The request above only <em>engages</em> the vulnerable code; the weaponised payload is deliberately not shown here.</p>
+
+<p>Two practical details decide whether this path is open at all, and they are both server-side settings, not application code:</p>
+<ul>
+  <li><code>session.upload_progress.enabled</code> must be <code>1</code> (the default). If it is <code>0</code>, PHP ignores the magic field entirely and this door is shut.</li>
+  <li><code>session.upload_progress.name</code> defines the magic field name. It defaults to <code>PHP_SESSION_UPLOAD_PROGRESS</code>; a few sites rename it, but the default is near-universal.</li>
+</ul>
+
+<h2>The bug itself: a use-after-free</h2>
+<p>CVE-2026-109618 is a <strong>use-after-free</strong>. That term sounds obscure, but the idea is simple once you see it as a sequence. Think of a &ldquo;pointer&rdquo; as a sticky note that says &ldquo;my data is on shelf 3.&rdquo;</p>
+
+<div class="fig">
+<svg viewBox="0 0 680 250" role="img" aria-labelledby="d2t d2d">
+<title id="d2t">A use-after-free in four steps</title>
+<desc id="d2d">Four snapshots of one memory slot: the server allocates a slot for a legitimate upload session, frees it but keeps the pointer, the attacker's data reuses the freed slot, and the stale pointer then causes the attacker's data to run.</desc>
+<defs>
+<marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<!-- panel 1 -->
+<rect x="55" y="40" width="95" height="32" rx="6" fill="var(--surface)" stroke="var(--line)"/>
+<text x="102" y="60" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">pointer</text>
+<line x1="102" y1="72" x2="102" y2="96" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#ah2)"/>
+<rect x="48" y="98" width="109" height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+<text x="102" y="126" text-anchor="middle" font-family="var(--font-body)" font-size="13.5" font-weight="500" fill="var(--ink)">upload session</text>
+<text x="102" y="178" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" font-weight="500" fill="var(--ink)">1 &middot; allocate</text>
+<text x="102" y="196" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--muted)">legit session</text>
+<!-- panel 2 -->
+<rect x="210" y="40" width="95" height="32" rx="6" fill="var(--danger-soft)" stroke="var(--danger)"/>
+<text x="257" y="60" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--danger)">pointer</text>
+<line x1="257" y1="72" x2="257" y2="96" stroke="var(--danger)" stroke-width="1.4" marker-end="url(#ah2)"/>
+<rect x="203" y="98" width="109" height="48" rx="8" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="257" y="126" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">freed</text>
+<text x="257" y="178" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" font-weight="500" fill="var(--ink)">2 &middot; free</text>
+<text x="257" y="196" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--muted)">pointer dangles</text>
+<!-- panel 3 -->
+<rect x="365" y="40" width="95" height="32" rx="6" fill="var(--danger-soft)" stroke="var(--danger)"/>
+<text x="412" y="60" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--danger)">pointer</text>
+<line x1="412" y1="72" x2="412" y2="96" stroke="var(--danger)" stroke-width="1.4" marker-end="url(#ah2)"/>
+<rect x="358" y="98" width="109" height="48" rx="8" fill="var(--danger-soft)" stroke="var(--danger)"/>
+<text x="412" y="126" text-anchor="middle" font-family="var(--font-body)" font-size="13.5" font-weight="500" fill="var(--danger)">attacker data</text>
+<text x="412" y="178" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" font-weight="500" fill="var(--ink)">3 &middot; reclaim</text>
+<text x="412" y="196" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--muted)">attacker fills slot</text>
+<!-- panel 4 -->
+<rect x="520" y="40" width="95" height="32" rx="6" fill="var(--danger-soft)" stroke="var(--danger)"/>
+<text x="567" y="60" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--danger)">pointer</text>
+<line x1="567" y1="72" x2="567" y2="96" stroke="var(--danger)" stroke-width="1.6" marker-end="url(#ah2)"/>
+<rect x="513" y="98" width="109" height="48" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.6"/>
+<text x="567" y="126" text-anchor="middle" font-family="var(--font-body)" font-size="13.5" font-weight="500" fill="var(--danger)">attacker data</text>
+<text x="567" y="178" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" font-weight="500" fill="var(--ink)">4 &middot; use</text>
+<text x="567" y="196" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--muted)">runs attacker code</text>
+</svg>
+</div>
+<p class="cap">The bug is step 2: the server gives the shelf back for reuse but keeps the note. By step 4 it trusts the note and runs whatever is now on the shelf.</p>
+
+<ol>
+  <li><strong>Allocate.</strong> PHP sets aside a slot of memory for the upload session and notes where it is.</li>
+  <li><strong>Free.</strong> PHP finishes with the session and returns the slot to the pool &mdash; but keeps the note pointing at it. That stale note is the bug.</li>
+  <li><strong>Reclaim.</strong> The attacker, sending unauthenticated requests, arranges for <em>their</em> data to land in that freed slot.</li>
+  <li><strong>Use.</strong> PHP follows the old note, expecting its session, and instead acts on attacker-controlled data &mdash; which, lined up correctly, redirects the program into running attacker code.</li>
+</ol>
+
+<div class="callout">
+  <span class="k">A kitchen analogy</span>
+  You write &ldquo;leftovers, shelf 3&rdquo; on a note. You eat the leftovers and give shelf 3 away &mdash; but keep the note. Someone else puts <em>their</em> food on shelf 3. Later you grab &ldquo;your&rdquo; food by the note and eat it, no questions asked. A use-after-free is eating whatever ended up on the shelf because your note still pointed there.
+</div>
+
+<h2>Is this a buffer overflow?</h2>
+<p>It is a close cousin, not the same thing &mdash; and the distinction is worth getting right. Both are memory-safety bugs that can end in code execution, but they break memory in different ways.</p>
+
+<table class="tbl">
+  <thead><tr><th></th><th>Buffer overflow</th><th>Use-after-free</th></tr></thead>
+  <tbody>
+    <tr><td>Mistake</td><td>Spatial &mdash; writing past the edge of a container</td><td>Temporal &mdash; using a container after its lifetime ended</td></tr>
+    <tr><td>What breaks</td><td>Neighbouring memory gets overwritten</td><td>A stale pointer references reused memory</td></tr>
+    <tr><td>Attacker&rsquo;s lever</td><td>Control the size and content of the input</td><td>Control the timing and what refills the slot</td></tr>
+  </tbody>
+</table>
+<p>So PHP2Shell is best described as &ldquo;a use-after-free, a relative of the classic buffer overflow&rdquo; &mdash; same family, different mechanism.</p>
+
+<h2>The second door, briefly</h2>
+<p>CVE-2026-109619 is not a memory bug at all. The upload-progress data gets written into a session file on disk. If the attacker can influence that file&rsquo;s contents <em>and</em> the application already has a local file-inclusion weakness, the attacker&rsquo;s session file can be executed as PHP. Same feature, a completely different route to the same outcome. It needs the app&rsquo;s help (an LFI); the use-after-free does not.</p>
+
+<h2>Do you even need this feature?</h2>
+<p>When this surfaces in an assessment, the client&rsquo;s first question is usually &ldquo;what do we use it for?&rdquo; Honest answer: almost certainly nothing.</p>
+<p><code>session.upload_progress</code> exists to power a <strong>server-side upload progress bar</strong> &mdash; the kind of &ldquo;45%&hellip; 80%&hellip; done&rdquo; indicator older PHP apps showed during large uploads. It was added to PHP 5.4 so developers did not need an extra extension for that.</p>
+<p>In 2026 it is largely obsolete. Modern browsers report upload progress directly in JavaScript, and modern upload stacks (chunked uploads, libraries like Uppy or tus, or direct-to-cloud uploads) never touch it. On the overwhelming majority of servers, it is enabled only because it is a PHP default &mdash; not because a single line of the application reads it. In practice: a default-on feature, used by nothing, that happens to be the entry point for a pre-auth RCE. That is the textbook candidate for switching off.</p>
+
+<h2>How to tell if you are exposed</h2>
+<ul>
+  <li><strong>Check your PHP version.</strong> Anything older than the 21 October 2026 releases (8.2.35 / 8.3.36 / 8.4.27 / 8.5.12) is in scope on supported branches; confirm against the official PHP security announcements.</li>
+  <li><strong>Check the setting</strong> &mdash; is <code>session.upload_progress.enabled</code> on? (It usually is.)</li>
+  <li><strong>Search your own code</strong> for <code>PHP_SESSION_UPLOAD_PROGRESS</code> or <code>upload_progress_</code>. If nothing references it, nothing depends on it.</li>
+  <li><strong>Run a read-only scanner</strong> &mdash; several free ones were released specifically for PHP2Shell and check hosts and container images for exposure.</li>
+</ul>
+
+<h2>How to fix it</h2>
+<ol>
+  <li><strong>Patch PHP</strong> to the fixed release for your branch &mdash; <strong>8.2.35, 8.3.36, 8.4.27 or 8.5.12</strong> (released 21 October 2026), or a vendor-supplied backport for older branches such as 7.4, 8.0 and 8.1. This is the only complete fix. Confirm the exact version against php.net.</li>
+  <li><strong>If you cannot patch today</strong>, set <code>session.upload_progress.enabled = 0</code> and restart the web stack as a stop-gap. This closes the main path but is not a full fix for both CVEs &mdash; treat it as buying time, not done.</li>
+  <li><strong>Hunt for prior compromise.</strong> Because exploitation was under way around the time of disclosure &mdash; some of it even before the patch &mdash; &ldquo;we patched&rdquo; is not the same as &ldquo;we were never hit.&rdquo;</li>
+</ol>
+
+<div class="callout warn">
+  <span class="k">The lesson worth keeping</span>
+  You cannot defend this by auditing your forms or removing upload pages. The exposure is a default server setting beneath your application. Patch lag is now measured against attackers who move in hours &mdash; which is the real argument for testing continuously, not once a year.
+</div>
+
+<div class="cta">
+  <h3>More writeups like this</h3>
+  <p>I break down new vulnerabilities, pentest notes and CTF walkthroughs at <a href="https://parad0x-dep0t.github.io/">parad0x-dep0t.github.io</a> &mdash; mostly Active Directory, web, and internal network exploitation. Tooling and notes live on <a href="https://github.com/parad0x-dep0t">GitHub</a>.</p>
+</div>
+
+<h2>References</h2>
+<p style="font-size:15px;color:var(--muted)">This topic is very recent and public reporting still varies on exact figures and dates. Verify specifics against the official PHP security announcements before acting on them.</p>
+<ul class="refs">
+  <li>Tenable &mdash; <a href="https://www.tenable.com/blog/php2shell-cve-2026-109618-cve-2026-109619-frequently-asked-questions-about-critical-php-remote">php2shell FAQ (CVE-2026-109618, CVE-2026-109619)</a></li>
+  <li>watchTowr &mdash; <a href="https://watchtowr.com/intelligence/php-cve-2026-109618-faq/">PHP2Shell (CVE-2026-109618) FAQ</a></li>
+  <li>Datadog Security Labs &mdash; <a href="https://securitylabs.datadoghq.com/articles/php2shell-critical-vulnerabilities-in-php/">Detection, analysis and remediation</a></li>
+  <li>SOCRadar &mdash; <a href="https://socradar.io/blog/php2shell-cve-2026-109618-cve-2026-109619/">Affected versions &amp; fix</a></li>
+  <li>NCSC-NL &mdash; <a href="https://github.com/NCSC-NL/php2shell">Operational information on the 2026 php2shell vulnerabilities</a></li>
+  <li>Official PHP security announcements &mdash; <a href="https://www.php.net/">php.net</a> (primary source for versions and dates)</li>
+</ul>
+
+<footer class="end">
+  <p>Written for a general technical audience as part of my monthly vulnerability series. Technical mechanics are described at a conceptual level; no working exploit code is included. This article is for defensive and educational use &mdash; only ever test systems you are authorised to test.</p>
+  <p>&copy; 2027 parad0x &middot; <a href="https://parad0x-dep0t.github.io/">parad0x-dep0t.github.io</a></p>
+</footer>
+
+</article>
+</div>
+</body>
+</html>
+{% endraw %}

@@ -1,0 +1,23 @@
+---
+layout: default
+title: Articles
+permalink: /articles/
+---
+<h1>// articles</h1>
+<p style="color:var(--text-dim)">
+  Plain-language breakdowns of notable vulnerabilities and CVEs — how the bug works, how to
+  spot it, and how to fix it. Defensive and educational; no working exploit code. Press
+  <kbd>/</kbd> to search inside every page.
+</p>
+
+<div class="hub">
+  <div class="hub-bar">
+    <input id="q" class="hub-search" type="search" placeholder="Filter articles…" autocomplete="off" aria-label="Filter articles">
+    <div class="hub-stats"><b>{{ site.articles | size }}</b> articles</div>
+  </div>
+  <div class="card-grid" id="grid">
+    {% assign arts = site.articles | sort: 'date' | reverse %}
+    {% for item in arts %}{% include card.html item=item %}{% endfor %}
+  </div>
+  <p class="noresults" id="noresults" hidden>No matches.</p>
+</div>

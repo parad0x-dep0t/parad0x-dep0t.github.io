@@ -2,14 +2,15 @@
 permalink: /search.json
 ---
 [
-{% assign all = site.posts | concat: site.notes %}
+{% assign all = site.posts | concat: site.notes | concat: site.articles %}
 {% for item in all %}
 {% assign group = item.category_label %}
 {% if item.collection == 'posts' %}{% assign group = 'Writeups' %}{% endif %}
+{% if item.collection == 'articles' %}{% assign group = 'Articles' %}{% endif %}
 {
 "title": {{ item.title | jsonify }},
 "url": {{ item.url | relative_url | jsonify }},
-"type": {% if item.collection == 'posts' %}"writeup"{% else %}"note"{% endif %},
+"type": {% if item.collection == 'posts' %}"writeup"{% elsif item.collection == 'articles' %}"article"{% else %}"note"{% endif %},
 "group": {{ group | jsonify }},
 "section": {{ item.section | default: "" | jsonify }},
 "platform": {{ item.platform | default: "" | jsonify }},
