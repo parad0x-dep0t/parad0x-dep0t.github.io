@@ -65,7 +65,8 @@ pre .g{color:#7fd1c4}
 .fig svg{display:block; width:100%; height:auto}
 .two{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:12px 0 8px}
 .two h3{margin:0 0 8px}
-.two pre{height:100%}
+.two>div{display:flex; flex-direction:column}
+.two pre{flex:1 1 auto; height:auto}
 .tbl{width:100%; border-collapse:collapse; margin:12px 0 8px; font-size:15.5px}
 .tbl th,.tbl td{text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:top}
 .tbl th{font-family:var(--font-mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--accent); font-weight:500}
