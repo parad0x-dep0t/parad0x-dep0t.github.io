@@ -7,6 +7,10 @@ category_label: "Methodology"
 My go-to checklist for Active Directory engagements. The guiding rule: **don't get
 stuck on one attack path — if one doesn't work, enumerate another and move on.**
 
+This note is the *why* and the order of operations. For the tick-box version see
+[Active Directory Compromise]({{ '/notes/cpts-ad-compromise/' | relative_url }}),
+and for the one-liners the [AD Attack Primitives Cheatsheet]({{ '/notes/ad-attack-primitives/' | relative_url }}).
+
 ## Initial enumeration
 
 - Run Nmap (both TCP **and** UDP).

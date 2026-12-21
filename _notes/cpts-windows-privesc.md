@@ -5,48 +5,54 @@ category_label: "CPTS Playbook"
 section: "Procedures"
 order: 12
 ---
-# **Enumeration**
 
-- Enumerate users and groups
-  - [ ] List local users and groups
-  - Check membership of interesting groups: Local Administrators, Remote Desktop Users (RDP), Remote Management Users (WinRM)
-- Enumerate OS information
+The checklist I work down on a Windows host after landing a shell. For the vector
+map and post-exploitation pillaging, see the
+[PrivEsc Methodology]({{ '/notes/privesc-methodology/' | relative_url }}). Authorized targets only.
+
+## Enumeration
+
+- Users and groups
+  - [ ] Local users and groups
+  - [ ] Membership of interesting groups: Local Administrators, Remote Desktop Users (RDP), Remote Management Users (WinRM)
+- OS information
   - [ ] Windows version and build number
   - [ ] Architecture (32 / 64 bit)
-- Enumerate network information
+- Network information
   - [ ] IP addresses and interfaces
   - [ ] Active connections and listening ports
-- Enumerate programs and processes
-  - [ ] List installed applications and services
-  - [ ] Look for running apps that are not installed
-- [ ] Enumerate security features
+- Programs and processes
+  - [ ] Installed applications and services
+  - [ ] Running apps that are not installed system-wide
+- [ ] Security features (AV, AppLocker, constrained language mode)
 
-# **Privilege Escalation — Global**
+## Privilege escalation — global
 
-- [ ] Try WinPEAS
-- Look for vulnerable services:
+- [ ] Run WinPEAS
+- Vulnerable services:
   - [ ] Weak executable permissions
   - [ ] Alterable executable path
   - [ ] Unquoted service paths
   - [ ] Services prone to DLL hijacking
-- [ ] Check if `AlwaysInstallElevated` is enabled
-- [ ] Search for CVEs in installed programs
-- [ ] Check for known exploits for the Windows version
+- [ ] `AlwaysInstallElevated` enabled
+- [ ] CVEs in installed programs
+- [ ] Known exploits for the Windows build
 
-# **Privilege Escalation — Per User**
+## Privilege escalation — per user
 
-- [ ] Check the user's privileges
-- [ ] Check group memberships
-- [ ] Look for secrets in shell environment variables
+- [ ] The user's privileges (`whoami /priv`)
+- [ ] Group memberships
+- [ ] Secrets in shell environment variables
 - [ ] Hunt for credentials
-- [ ] Look for unquoted service paths
-- [ ] Look for exploitable scheduled tasks
-- [ ] Try planting malicious SCF and `.lnk` files on writable SMB shares
+- [ ] Unquoted service paths
+- [ ] Exploitable scheduled tasks
+- [ ] Plant malicious SCF / `.lnk` files on writable SMB shares (hash theft)
 
-# **After Administrator**
+## After Administrator
 
-- Dump secrets:
-  - [ ] Credentials via LaZagne
-  - [ ] Dump SAM & LSA
-  - [ ] Dump LSASS memory
-  - [ ] Dump `NTDS.dit` (if Domain Controller)
+Dump secrets:
+
+- [ ] Credentials via LaZagne
+- [ ] SAM & LSA
+- [ ] LSASS memory
+- [ ] `NTDS.dit` (if a Domain Controller)

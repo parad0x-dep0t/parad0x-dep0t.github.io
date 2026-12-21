@@ -4,8 +4,11 @@ description: "The privilege-escalation technique map I work down on Linux and Wi
 category_label: "Methodology"
 ---
 
-A quick technique map for host privilege escalation. Techniques only, for
-authorized testing.
+A quick technique map for host privilege escalation — the vectors worth checking,
+grouped by OS. This is the overview; the step-by-step checklists live in
+[Linux Enumeration & PrivEsc]({{ '/notes/cpts-linux-privesc/' | relative_url }}) and
+[Windows Enumeration & PrivEsc]({{ '/notes/cpts-windows-privesc/' | relative_url }}).
+Techniques only, for authorized testing.
 
 ## Linux — first steps
 
