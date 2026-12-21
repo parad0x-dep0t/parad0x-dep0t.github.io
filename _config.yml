@@ -12,6 +12,9 @@ baseurl: ""
 
 github_username: parad0x-dep0t
 
+# Allow forward-dated articles (e.g. the Jan 2027 vuln series) to build
+future: true
+
 # Build settings
 markdown: kramdown
 kramdown:
