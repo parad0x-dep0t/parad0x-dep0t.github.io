@@ -1,6 +1,6 @@
 ---
 title: "Linux Enumeration & PrivEsc"
-description: "Linux enumeration and privilege-escalation checklist — global vectors and per-user checks."
+description: "Linux enumeration and privilege-escalation checklist: global vectors and per-user checks."
 category_label: "CPTS Playbook"
 section: "Procedures"
 order: 11
@@ -28,7 +28,7 @@ map and post-exploitation pillaging, see the
   - [ ] Active connections and listening ports
 - [ ] Programs and processes
 
-## Privilege escalation — global
+## Privilege escalation: global
 
 - [ ] Identify the distro and kernel version
 - [ ] Credentials in web-app config files
@@ -43,9 +43,9 @@ map and post-exploitation pillaging, see the
 - [ ] Hijackable tmux sessions
 - [ ] NFS shares with `no_root_squash`
 - [ ] Kernel exploits (DirtyCow, DirtyPipe)
-- [ ] Sniff traffic with tcpdump — cleartext creds?
+- [ ] Sniff traffic with tcpdump: cleartext creds?
 
-## Privilege escalation — per user
+## Privilege escalation: per user
 
 - [ ] Group memberships
 - [ ] `sudo` rights (`sudo -l`)

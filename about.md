@@ -8,7 +8,7 @@ permalink: /about/
 $ cat ~/parad0x/profile.md
 ```
 
-I'm **parad0x** — an offensive security practitioner focused on **Active Directory**,
+I'm **parad0x**: an offensive security practitioner focused on **Active Directory**,
 **web application**, and **internal network** exploitation.
 
 I'm **OSCP** certified and spend most of my time deep in lab environments, chaining
@@ -18,9 +18,9 @@ methodology that keeps me unstuck, and the cheatsheets I reach for again and aga
 
 ### What you'll find here
 
-- **Writeups** — end-to-end walkthroughs of intentionally vulnerable training labs,
+- **Writeups**: end-to-end walkthroughs of intentionally vulnerable training labs,
   with the reasoning behind each decision, not just the commands.
-- **Notes** — reusable methodology, enumeration SOPs, and attack-technique references.
+- **Notes**: reusable methodology, enumeration SOPs, and attack-technique references.
 
 ### Toolkit
 

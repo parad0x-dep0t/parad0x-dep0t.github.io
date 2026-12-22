@@ -1,11 +1,11 @@
 ---
 title: "AS-REP Roasting"
-description: "The one Kerberos attack that needs no prior auth — how it works and when it applies."
+description: "The one Kerberos attack that needs no prior auth: how it works and when it applies."
 category_label: "Technique"
 ---
 
 **AS-REP Roasting** is the most basic Kerberos attack and targets *pre-authentication*.
-It's one of the few Kerberos attacks that require no prior authentication — the only
+It's one of the few Kerberos attacks that require no prior authentication: the only
 thing the attacker needs is a username (which other enumeration can supply). For
 authorized testing only.
 

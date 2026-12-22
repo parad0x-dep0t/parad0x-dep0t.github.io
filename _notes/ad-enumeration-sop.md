@@ -1,11 +1,11 @@
 ---
 title: "AD Enumeration & Privesc SOP"
-description: "My standard operating procedure for Active Directory boxes — from first Nmap to post-foothold privilege checks."
+description: "My standard operating procedure for Active Directory boxes, from first Nmap to post-foothold privilege checks."
 category_label: "Methodology"
 ---
 
 My go-to checklist for Active Directory engagements. The guiding rule: **don't get
-stuck on one attack path — if one doesn't work, enumerate another and move on.**
+stuck on one attack path: if one doesn't work, enumerate another and move on.**
 
 This note is the *why* and the order of operations. For the tick-box version see
 [Active Directory Compromise]({{ '/notes/cpts-ad-compromise/' | relative_url }}),
@@ -22,7 +22,7 @@ and for the one-liners the [AD Attack Primitives Cheatsheet]({{ '/notes/ad-attac
 - Try the `gpp_password` module against SYSVOL.
 - Build a user list with `--users` and `--rid-brute`.
 - Do Timeroasting, AS-REP roasting, and Kerberoasting (NetExec or Impacket).
-- Whenever you get credentials (plaintext **or** hashes), spray them across all users and protocols — LDAP, WinRM, RDP, SMB.
+- Whenever you get credentials (plaintext **or** hashes), spray them across all users and protocols: LDAP, WinRM, RDP, SMB.
 
 > Don't tunnel-vision on a single path. If an attack stalls, pivot and come back later.
 
@@ -30,11 +30,11 @@ and for the one-liners the [AD Attack Primitives Cheatsheet]({{ '/notes/ad-attac
 
 Assume we have a shell. Work through:
 
-- **Privileges** — `whoami /priv`. Look for `SeImpersonate`, `SeRestore`, `SeBackup`, `SeVolume`, `SeShutdown`, `SeTcb`.
-- **User files** — `tree /f /a` on the Users folder to map everything readable.
-- **Install dirs** — list `C:\` and both `Program Files` folders; note uncommon apps. If XAMPP/IIS is present, check config files (`inetroot`) for credentials.
-- **History** — read the PowerShell history file for every user.
-- **Automated** — run PowerUp.ps1, winPEAS.exe, or PrivEscCheck.ps1.
+- **Privileges**: `whoami /priv`. Look for `SeImpersonate`, `SeRestore`, `SeBackup`, `SeVolume`, `SeShutdown`, `SeTcb`.
+- **User files**: `tree /f /a` on the Users folder to map everything readable.
+- **Install dirs**: list `C:\` and both `Program Files` folders; note uncommon apps. If XAMPP/IIS is present, check config files (`inetroot`) for credentials.
+- **History**: read the PowerShell history file for every user.
+- **Automated**: run PowerUp.ps1, winPEAS.exe, or PrivEscCheck.ps1.
 
 ## Recurring credential sources
 

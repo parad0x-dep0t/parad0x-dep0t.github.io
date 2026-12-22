@@ -1,6 +1,6 @@
 ---
 title: "Service Enumeration"
-description: "Per-service enumeration command reference — FTP, SSH, SMTP, DNS, SMB, NFS, SNMP, LDAP, MSSQL, MySQL, Oracle TNS, IPMI, RDP and more."
+description: "Per-service enumeration command reference: FTP, SSH, SMTP, DNS, SMB, NFS, SNMP, LDAP, MSSQL, MySQL, Oracle TNS, IPMI, RDP and more."
 category_label: "CPTS Playbook"
 section: "Information Gathering"
 order: 1
@@ -52,7 +52,7 @@ Useful commands: `HELO/EHLO`, `MAIL FROM`, `RCPT TO`, `DATA`, `VRFY` / `EXPN` (u
 | `sudo nmap -p53 -sV -sC -T4 -v <target>` | Scan for DNS with version/script info. |
 | `dnsrecon -d <domain>` / `-D <wordlist> -t brt` | Automated and brute-force enumeration. |
 | `host -t <record-type> <domain>` / `host -l <domain> <nameserver>` | Query records; attempt a zone transfer. |
-| `dig axfr <domain> @<target>` | Zone transfer — if subdomains come back, it's vulnerable. Try it on discovered subdomains too. |
+| `dig axfr <domain> @<target>` | Zone transfer: if subdomains come back, it's vulnerable. Try it on discovered subdomains too. |
 | `nslookup -type=AXFR <domain> <nameserver>` | Zone transfer via nslookup (usually blocked). |
 
 ## Finger (79)
@@ -64,7 +64,7 @@ Useful commands: `HELO/EHLO`, `MAIL FROM`, `RCPT TO`, `DATA`, `VRFY` / `EXPN` (u
 
 ## Kerberos (88)
 
-`sudo nmap <target> -sV -v -p 88` — if present, the host is very likely a Domain Controller. The KDC issues a **TGT** (to request further service tickets) and **TGS** (to access a specific service), keeping credentials off the wire.
+`sudo nmap <target> -sV -v -p 88`: if present, the host is very likely a Domain Controller. The KDC issues a **TGT** (to request further service tickets) and **TGS** (to access a specific service), keeping credentials off the wire.
 
 ## POP3 / IMAP (110, 143, 993, 995)
 
@@ -77,7 +77,7 @@ Useful commands: `HELO/EHLO`, `MAIL FROM`, `RCPT TO`, `DATA`, `VRFY` / `EXPN` (u
 
 POP3 commands: `USER`, `PASS`, `STAT`, `LIST`, `RETR <id>`, `DELE <id>`, `QUIT`.
 
-IMAP flow (every line needs a tag — any string — because the server replies `<tag> <command> [args]`):
+IMAP flow (every line needs a tag: any string, because the server replies `<tag> <command> [args]`):
 
 ```text
 <tag0> LOGIN <user> <password>
@@ -112,13 +112,13 @@ IMAP flow (every line needs a tag — any string — because the server replies 
 
 ## SNMP (161, 162, 10161, 10162)
 
-Want v1/v2c — the community string is sent in plaintext and v1/v2c have no real auth. v3 adds username/password auth and encryption.
+Want v1/v2c: the community string is sent in plaintext and v1/v2c have no real auth. v3 adds username/password auth and encryption.
 
 | Action | Description |
 |---|---|
 | `sudo nmap -sUV -p 161,162,10161,10162 -v <target>` | Identify the SNMP version. |
 | `snmpwalk -v2c -c public <target>` | Walk the MIB (`public` is the default community string). |
-| `snmpwalk -v2c -c public <target> NET-SNMP-EXTEND-MIB::nsExtendObjects` | Most useful branch — often reveals custom script output. |
+| `snmpwalk -v2c -c public <target> NET-SNMP-EXTEND-MIB::nsExtendObjects` | Most useful branch: often reveals custom script output. |
 | `onesixtyone -c <snmp-wordlist> <target>` | Brute-force the community string. |
 
 Other tools: `snmpcheck`, `braa`.
@@ -167,7 +167,7 @@ Enumerate once in: `SHOW DATABASES;`, `USE <db>;`, `SHOW TABLES;`, `SHOW COLUMNS
 |---|---|
 | `sudo nmap -sU --script ipmi-version -p 623 <target>` | Identify the IPMI version. |
 | `msf > use auxiliary/scanner/ipmi/ipmi_version` | Metasploit version scan. |
-| `msf > use auxiliary/scanner/ipmi/ipmi_dumphashes` | Dump password hashes via the IPMI 2.0 RAKP flaw — crack offline. |
+| `msf > use auxiliary/scanner/ipmi/ipmi_dumphashes` | Dump password hashes via the IPMI 2.0 RAKP flaw: crack offline. |
 
 ## Rsync & R-services
 

@@ -1,6 +1,6 @@
 ---
 title: "Web Application Testing"
-description: "How I kick off a web-app assessment — fingerprint, map the surface, discover content, then hand off to the full checklist."
+description: "How I kick off a web-app assessment: fingerprint, map the surface, discover content, then hand off to the full checklist."
 category_label: "CPTS Playbook"
 section: "Procedures"
 order: 13
@@ -14,11 +14,11 @@ category by category. Authorized targets only.
 
 ## Fingerprint the stack
 
-- [ ] `whatweb <url>` — server, framework, CMS, versions
+- [ ] `whatweb <url>`: server, framework, CMS, versions
 - [ ] Response headers (`Server`, `X-Powered-By`, `Set-Cookie` shape)
 - [ ] Wappalyzer / builtwith for the client-side stack
 - [ ] TLS: certificate names/SANs (extra hostnames), supported versions
-- [ ] `nikto -h <url>` — quick misconfig and known-file sweep
+- [ ] `nikto -h <url>`: quick misconfig and known-file sweep
 
 ## Map the surface
 
@@ -27,7 +27,7 @@ category by category. Authorized targets only.
 - [ ] Spider the app (Burp) to collect links, params and forms
 - [ ] Identify auth surface: register, login, password reset, 2FA, SSO/OAuth
 - [ ] Identify roles and privilege boundaries (anon vs user vs admin)
-- [ ] Catalogue APIs — REST/GraphQL endpoints, and params in JS bundles
+- [ ] Catalogue APIs: REST/GraphQL endpoints, and params in JS bundles
 
 ## Content discovery
 
@@ -35,7 +35,7 @@ category by category. Authorized targets only.
 - [ ] Fuzz common extensions for the detected stack (`.php`, `.aspx`, `.bak`, `.zip`)
 - [ ] `robots.txt`, `sitemap.xml`, `security.txt`
 - [ ] Exposed VCS: `.git/`, `.svn/` (dump and review history for secrets)
-- [ ] `exiftool` on any documents found — metadata, usernames, paths
+- [ ] `exiftool` on any documents found: metadata, usernames, paths
 - [ ] Source maps and comments in JS for endpoints, keys and debug routes
 
 ## Then

