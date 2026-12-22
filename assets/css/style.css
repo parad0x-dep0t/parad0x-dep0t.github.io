@@ -190,7 +190,21 @@ blockquote {
 }
 blockquote p:last-child { margin-bottom: 0; }
 
-img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+img {
+  display: block;
+  max-width: 100%;
+  margin: 1.25rem 0 0.4rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+/* italic line right after an image = its caption */
+img + em {
+  display: block;
+  margin: 0 0 1.25rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
 
 hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
 
