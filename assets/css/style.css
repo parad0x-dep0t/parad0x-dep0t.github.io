@@ -170,6 +170,8 @@ code {
 
 pre {
   background: #0a0d13;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
   border-radius: 8px;
