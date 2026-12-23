@@ -24,14 +24,14 @@ Authorized targets only.
 ## User enumeration
 
 <details markdown="1">
-<summary>**With a foothold**</summary>
+<summary><strong>With a foothold</strong></summary>
 
 - [ ] Pull the user list over SMB
 
 </details>
 
 <details markdown="1">
-<summary>**Without a foothold**</summary>
+<summary><strong>Without a foothold</strong></summary>
 
 - [ ] SMB null-session user list
 - [ ] LDAP anonymous-bind user list
