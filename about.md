@@ -30,7 +30,6 @@ methodology that keeps me unstuck, and the cheatsheets I reach for again and aga
 ### Contact
 
 - GitHub: [@parad0x-dep0t](https://github.com/parad0x-dep0t)
-- Email: 
 
 ---
 
