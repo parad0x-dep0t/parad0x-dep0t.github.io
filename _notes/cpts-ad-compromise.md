@@ -9,7 +9,8 @@ order: 10
 The checklist I run on a domain, foothold to DA. For the *why* behind the order -
 and the credential sources that keep paying off: see the
 [AD Enumeration & Privesc SOP]({{ '/notes/ad-enumeration-sop/' | relative_url }});
-for the one-liners, the [AD Attack Primitives Cheatsheet]({{ '/notes/ad-attack-primitives/' | relative_url }}).
+for the one-liners, the [AD Attack Primitives Cheatsheet]({{ '/notes/ad-attack-primitives/' | relative_url }});
+and for the state-by-state map, the [AD Attack Map]({{ '/notes/ad-attack-map/' | relative_url }}).
 Authorized targets only.
 
 ## Live host enumeration
@@ -68,3 +69,42 @@ Authorized targets only.
 - [ ] Re-run Responder from different hosts
 - [ ] Look for accounts with `PASSWD_NOTREQD`
 - [ ] Spray any newly recovered passwords
+
+## Listen & relay
+
+- [ ] Run Responder for LLMNR / NBT-NS / mDNS
+- [ ] Try mitm6 (IPv6) paired with `ntlmrelayx`
+- [ ] Find unsigned SMB and build a relay list (`--gen-relay-list`)
+- [ ] Coerce a machine account (PetitPotam / printerbug / coercer) and relay to LDAP (RBCD / shadow creds), ESC8, or a DCSync endpoint
+
+## Kerberos delegation
+
+- [ ] Flag unconstrained / constrained / RBCD accounts in BloodHound
+- [ ] Unconstrained: coerce a DC, capture and pass its TGT
+- [ ] Constrained: S4U impersonation (swap service via `altservice`)
+- [ ] RBCD: add a controlled computer, set it as delegate, S4U to a target
+
+## AD CS
+
+- [ ] `certipy find -vulnerable`
+- [ ] Exploit the matching template/CA flaw (ESC1 to ESC10), or relay to ESC8
+- [ ] `certipy auth -pfx` to turn the cert into a TGT / NT hash
+
+## On a host (local admin)
+
+- [ ] `SeImpersonate` to PrintSpoofer / Potato; `SeBackup` to SAM + SYSTEM
+- [ ] UAC / AppLocker / CLM / AMSI bypass as needed
+- [ ] Dump SAM, LSA secrets, LSASS, DPAPI
+- [ ] Spray every harvested credential across the domain
+
+## Domain dominance
+
+- [ ] DCSync (`secretsdump` / `lsadump::dcsync`)
+- [ ] Dump NTDS (`--ntds` or `ntdsutil` IFM)
+- [ ] Note persistence options: golden / silver / diamond ticket, DSRM, skeleton key, golden certificate, DCShadow
+
+## Trusts
+
+- [ ] Map trusts (`Get-DomainTrustMapping`)
+- [ ] Child to parent: extra-SID golden ticket (`-519`)
+- [ ] Forest to forest: SID history / MSSQL links / `ForeignGroupMember`
